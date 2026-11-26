@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>JagaKas — Kendalikan Keuangan & Wujudkan Target Anda</title>
+  <meta name="description"
+    content="Aplikasi pencatatan keuangan pribadi modern, multi-user, aman dengan Supabase RLS, analisis cerdas, budgeting, target tabungan, dan streak harian.">
+  <link rel="icon" type="image/png" href="logo-icon.png">
+
+  <!-- BOOTSTRAP: Fungsi kritis didefinisikan SEBELUM CDN agar tombol SELALU berfungsi -->
+  <script>
+    window.openModal = function (a) { var b = document.getElementById(a); if (b) b.classList.add("active") };
+    window.closeModal = function (a) { var b = document.getElementById(a); if (b) b.classList.remove("active") };
+    window.showToast = function (msg, type, title) {
+      var container = document.getElementById('toast-container');
+      if (!container) return;
+      type = type || 'info';
+      var iconMap = {
+        success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        warning: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+      };
+      var defaultTitles = { success: 'Berhasil', error: 'Perhatian', warning: 'Peringatan', info: 'Informasi' };
+      var tTitle = title || defaultTitles[type] || 'Notifikasi';
+      var toast = document.createElement('div');
+      toast.className = 'toast-item toast-' + type;
+      toast.innerHTML = 
+        '<div class="toast-icon-box">' + (iconMap[type] || iconMap.info) + '</div>' +
+        '<div class="toast-content">' +
+          '<div class="toast-title"></div>' +
+          '<div class="toast-message"></div>' +
+        '</div>' +
+        '<button class="toast-close-btn" aria-label="Tutup">&times;</button>' +
+        '<div class="toast-progress"><div class="toast-progress-bar"></div></div>';
+      toast.querySelector('.toast-title').textContent = tTitle;
+      toast.querySelector('.toast-message').textContent = msg;
+      var closeBtn = toast.querySelector('.toast-close-btn');
+      function removeToast() {
+        if (toast.classList.contains('toast-leaving')) return;
+        toast.classList.add('toast-leaving');
+        setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 260);
+      }
+      if (closeBtn) closeBtn.onclick = removeToast;
+      var timer = setTimeout(removeToast, 3800);
+      toast.onmouseenter = function() { clearTimeout(timer); };
+      toast.onmouseleave = function() { timer = setTimeout(removeToast, 2000); };
+      container.appendChild(toast);
+    };
+    window.showFeedback = function (msg, type, title) { window.showToast(msg, type, title); };
+    window.handleLoginClick = function () {
+      if (window.location.protocol === "file:") {
+        window.showToast("Google Login membutuhkan server web (Vercel/Live Server). Gunakan Mode Demo atau Email.", "warning", "Mode Pengujian");
+      }
+      window.openModal("modal-auth");
+    };
+    window.loginWithGoogle = function () {
+      window.showToast("Google OAuth membutuhkan server web. Klik Mode Demo atau masuk via Email.", "warning", "Google OAuth");
+      window.openModal("modal-auth");
+    };
+    window.enterDemoMode = function () { var a = document.getElementById("landing-section"), b = document.getElementById("app-shell"), c = document.getElementById("mobile-nav"); if (a) a.style.setProperty("display", "none", "important"); if (b) b.style.setProperty("display", "flex", "important"); if (c && window.innerWidth < 860) c.style.display = "flex"; if (window._enterDemoModeImpl) window._enterDemoModeImpl(); };
+    window.switchView = function () { }; window.logoutUser = function () { window.location.reload() };
+    window.openWalletsDetailModal = function () { }; window.exportToCSV = function () { };
+    window.printReportPDF = function () { window.print() };
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Supabase JS Client CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+
+  <!-- Feather Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- 1. LANDING PAGE (DESAIN BERSIH EMERALD & MINT SEPERTI REFERENSI FINORA)   -->
+  <!-- ========================================================================= -->
+  <div id="landing-section" class="landing-wrapper">
+
+    <!-- NOTIFIKASI KHUSUS PROTOKOL FILE:// -->
+    <div id="file-protocol-banner"
+      style="display: none; background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 0.65rem 1.25rem; font-size: 0.82rem; color: #92400e; text-align: center;">
+      <i data-feather="info" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px;"></i>
+      <b>Tips Pengujian:</b> Anda membuka file secara langsung (<code>file://</code>). Google OAuth membutuhkan web server (seperti Live Server atau Vercel). Gunakan tombol <b>"Coba Mode Demo"</b> atau Email untuk mencoba!
+    </div>
+
+    <nav class="landing-nav">
+      <div class="brand-badge">
+        <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+        <span>JagaKas</span>
+      </div>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <button id="btn-login-nav" onclick="openModal('modal-auth')" class="btn-secondary"
+          style="padding: 0.5rem 1.1rem; font-size: 0.88rem; min-height: 40px;">
+          Masuk
+        </button>
+      </div>
+    </nav>
+
+    <main class="landing-hero">
+      <div class="hero-left">
+        <div class="hero-tag">
+          <img src="logo-icon.png" alt="JagaKas" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <span>Keuangan Pribadi Multi-User &amp; Aman</span>
+        </div>
+        <h1 class="hero-title">
+          Kendalikan Arus Kas, <span>Wujudkan Target</span> Finansial Anda.
+        </h1>
+        <p class="hero-desc">
+          Belanja lebih cerdas, menabung lebih konsisten, dan pantau kesehatan keuangan Anda dalam satu aplikasi yang tenang, rapi, dan sinkron otomatis di HP maupun laptop.
+        </p>
+
+        <div class="hero-cta-group">
+          <button id="btn-login-hero" onclick="handleLoginClick()" class="btn-primary btn-pill-lg">
+            <span>Mulai Sekarang</span>
+            <i data-feather="arrow-right" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button id="btn-demo-mode-hero" onclick="enterDemoMode()" class="btn-secondary btn-pill-lg">
+            <i data-feather="play-circle" style="width: 18px; height: 18px; color: var(--accent-emerald);"></i>
+            <span>Coba Mode Demo</span>
+          </button>
+        </div>
+
+        <p class="hero-signin-hint">
+          Sudah memiliki akun? <button type="button" onclick="openModal('modal-auth')" class="link-action">Masuk di sini</button>
+        </p>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-phone-showcase">
+          <div class="finora-balance-card" style="margin-bottom: 1rem;">
+            <div class="balance-card-top">
+              <div>
+                <div class="balance-card-label">Total Saldo Bersih</div>
+                <div class="balance-card-amount tabular-nums">Rp 18.450.000</div>
+                <div class="balance-card-delta">
+                  <i data-feather="trending-up" style="width: 13px; height: 13px;"></i>
+                  <span>+Rp 5.380.000 (29%) bulan ini</span>
+                </div>
+              </div>
+              <div class="balance-card-chip">
+                <span class="card-brand-text">JagaKas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-mini-analytics">
+            <div class="hero-mini-box">
+              <div class="mini-icon-circle income"><i data-feather="arrow-down-left"></i></div>
+              <div class="mini-box-label">Pemasukan</div>
+              <div class="mini-box-val tabular-nums">+Rp 8,5 jt</div>
+            </div>
+            <div class="hero-mini-box">
+              <div class="mini-icon-circle expense"><i data-feather="arrow-up-right"></i></div>
+              <div class="mini-box-label">Pengeluaran</div>
+              <div class="mini-box-val tabular-nums">-Rp 3,1 jt</div>
+            </div>
+            <div class="hero-mini-box">
+              <div class="mini-icon-circle streak">
+                <svg class="flame-svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <path d="M12 2C11.5 3.5 9 6.5 9 10C9 10.8 9.2 11.5 9.5 12.2C8 12.8 7 14.3 7 16C7 18.8 9.2 21 12 21C14.8 21 17 18.8 17 16C17 13.5 15.5 11.5 14 10C14 7 12.8 4 12 2Z" fill="#ea580c"/>
+                  <path d="M12 12C11 13.2 10 14.5 10 16.2C10 17.8 11 19 12 19C13 19 14 17.8 14 16.2C14 14.5 13 13.2 12 12Z" fill="#fbbf24"/>
+                </svg>
+              </div>
+              <div class="mini-box-label">Streak</div>
+              <div class="mini-box-val tabular-nums">12</div>
+            </div>
+          </div>
+
+          <div class="hero-mini-health">
+            <div>
+              <div style="font-size: 0.72rem; opacity: 0.85;">Kesehatan Keuangan</div>
+              <div style="font-weight: 700; font-size: 0.95rem;">Sangat Prima</div>
+            </div>
+            <div class="hero-mini-ring tabular-nums">92%</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section id="features-preview" class="features-grid">
+      <div class="feature-box">
+        <div class="feature-icon-wrap"><i data-feather="shield"></i></div>
+        <h3>Multi-User &amp; RLS Supabase</h3>
+        <p>Login aman dengan Google atau Email. Setiap akun terisolasi penuh dengan Row Level Security.</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon-wrap"><i data-feather="bar-chart-2"></i></div>
+        <h3>Analisis &amp; Budgeting Cerdas</h3>
+        <p>Pantau grafik pengeluaran mingguan/bulanan, kategori terbesar, serta batas anggaran multi-kategori.</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon-wrap"><i data-feather="target"></i></div>
+        <h3>Target Tabungan &amp; Streak Api</h3>
+        <p>Setor tabungan langsung memotong saldo dompet, serta jaga konsistensi pencatatan harian.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. APP SHELL UTAMA (DITAMPILKAN SETELAH PENGGUNA TERAUTENTIKASI)          -->
+  <!-- ========================================================================= -->
+  <div id="app-shell" class="app-shell" style="display: none;">
+
+    <!-- SIDEBAR KHUSUS DESKTOP (>= 860px) - FIXED DI KIRI -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">
+          <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+          <span>JagaKas</span>
+        </div>
+      </div>
+      <nav class="sidebar-menu">
+        <button class="nav-link active" data-view="dashboard">
+          <i data-feather="home"></i> <span data-i18n="nav_home">Home</span>
+        </button>
+        <button class="nav-link" data-view="analytics">
+          <i data-feather="bar-chart-2"></i> <span data-i18n="nav_analytics">Analisis</span>
+        </button>
+        <button class="nav-link" data-view="budgeting">
+          <i data-feather="pie-chart"></i> <span data-i18n="nav_budget">Budgeting</span>
+        </button>
+        <button class="nav-link" data-view="savings">
+          <i data-feather="heart"></i> <span data-i18n="nav_goals">Goals</span>
+        </button>
+        <button class="nav-link" data-view="reports">
+          <i data-feather="file-text"></i> <span data-i18n="nav_history">Riwayat Transaksi</span>
+        </button>
+        <button class="nav-link" data-view="settings">
+          <i data-feather="settings"></i> <span data-i18n="nav_settings">Pengaturan</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="btn-quick-add-desktop" class="btn-primary" style="width: 100%;">
+          <i data-feather="plus-circle"></i> <span data-i18n="btn_add_trx">Catat Transaksi</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div class="app-main">
+
+      <!-- HEADER APLIKASI DINAMIS (PROFILE, JAM & TANGGAL, SETTING) -->
+      <header class="app-header">
+        <div class="header-user-info" id="header-profile-trigger" title="Buka Profil & Pengaturan" style="cursor: pointer;">
+          <div id="user-avatar" class="user-avatar-circle">U</div>
+          <div class="user-greeting">
+            <div class="user-greeting-row">
+              <span id="user-greeting-prefix" class="user-name-title">Selamat Datang,</span>
+              <span id="user-display-name" class="user-name-title">Pengguna JagaKas</span>
+              <span id="demo-mode-tag" class="metric-pill-tag"
+                style="display: none; background: #fef3c7; color: #92400e; font-weight: 700;">Demo</span>
+            </div>
+            <span id="live-clock" class="live-clock-badge">Memuat waktu...</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-shortcut-settings" class="icon-btn" title="Pengaturan">
+            <i data-feather="settings"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTAINER VIEW HALAMAN -->
+      <div class="content-container">
+
+        <!-- =================================================================== -->
+        <!-- VIEW 1: HOME (DASHBOARD BERGAYA FINORA)                             -->
+        <!-- =================================================================== -->
+        <section id="view-dashboard" class="view-section active">
+
+          <!-- KARTU TOTAL SALDO UTAMA (EMERALD CARD) -->
+          <div id="card-net-balance" class="finora-balance-card interactive" title="Klik untuk melihat rincian dompet">
+            <div class="balance-card-top">
+              <div>
+                <div class="balance-card-label">
+                  <span data-i18n="total_balance">Total Saldo Bersih</span>
+                  <button type="button" id="btn-toggle-balance" class="balance-eye-btn" title="Sembunyikan/Tampilkan Saldo" onclick="event.stopPropagation(); toggleBalanceVisibility();">
+                    <i data-feather="eye" id="icon-balance-eye" style="width: 15px; height: 15px;"></i>
+                  </button>
+                </div>
+                <div id="stat-net-balance" class="balance-card-amount tabular-nums">Rp 0</div>
+                <div id="balance-card-delta" class="balance-card-delta tabular-nums">
+                  <i data-feather="arrow-up-right" style="width: 13px; height: 13px;"></i>
+                  <span>+Rp 0 bulan ini</span>
+                </div>
+              </div>
+              <div class="balance-card-chip">
+                <span class="card-brand-text">Rincian &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 IKON / KARTU ANALISIS KEUANGAN (MENGGANTIKAN 4 IKON AKSI DI FOTO) -->
+          <div class="home-analytics-4grid">
+            <div class="home-stat-tile" onclick="switchView('analytics')">
+              <div class="tile-icon-circle income">
+                <i data-feather="arrow-down-left"></i>
+              </div>
+              <div class="tile-label" data-i18n="income">Pemasukan</div>
+              <div id="stat-month-income" class="tile-value tabular-nums income">+Rp 0</div>
+            </div>
+
+            <div class="home-stat-tile" onclick="switchView('analytics')">
+              <div class="tile-icon-circle expense">
+                <i data-feather="arrow-up-right"></i>
+              </div>
+              <div class="tile-label" data-i18n="expense">Pengeluaran</div>
+              <div id="stat-month-expense" class="tile-value tabular-nums expense">-Rp 0</div>
+            </div>
+
+            <div class="home-stat-tile" onclick="switchView('analytics')">
+              <div class="tile-icon-circle ratio">
+                <i data-feather="trending-up"></i>
+              </div>
+              <div class="tile-label">Rasio Nabung</div>
+              <div id="home-savings-ratio" class="tile-value tabular-nums">0%</div>
+            </div>
+
+            <div class="home-stat-tile" onclick="switchView('settings')">
+              <div class="tile-icon-circle health">
+                <i data-feather="activity"></i>
+              </div>
+              <div class="tile-label">Kesehatan Kas</div>
+              <div id="home-health-status" class="tile-value">Prima</div>
+            </div>
+          </div>
+
+          <!-- BANNER STREAK API HARIAN (ANIMASI API HIDUP + NOMINAL TANPA TULISAN HARI) -->
+          <div class="streak-banner">
+            <div class="streak-left">
+              <div id="streak-icon" class="streak-flame-icon active" title="Streak Konsistensi Harian">
+                <svg class="flame-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="flameGradBanner" x1="0" y1="24" x2="0" y2="2" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ea580c"/>
+                      <stop offset="55%" stop-color="#f97316"/>
+                      <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                    <linearGradient id="flameInnerGradBanner" x1="0" y1="22" x2="0" y2="10" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f97316"/>
+                      <stop offset="100%" stop-color="#fef08a"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="flame-outer" d="M12 2C11.5 3.5 9 6.5 9 10C9 10.8 9.2 11.5 9.5 12.2C8 12.8 7 14.3 7 16C7 18.8 9.2 21 12 21C14.8 21 17 18.8 17 16C17 13.5 15.5 11.5 14 10C14 7 12.8 4 12 2Z" fill="url(#flameGradBanner)"/>
+                  <path class="flame-inner" d="M12 12C11 13.2 10 14.5 10 16.2C10 17.8 11 19 12 19C13 19 14 17.8 14 16.2C14 14.5 13 13.2 12 12Z" fill="url(#flameInnerGradBanner)"/>
+                </svg>
+              </div>
+              <div class="streak-info">
+                <h4>
+                  <span id="streak-title">Api Konsistensi</span>
+                  <span id="streak-badge" class="streak-badge-count tabular-nums">0</span>
+                </h4>
+                <p id="streak-desc">Catat transaksi hari ini agar api konsistensi tetap menyala.</p>
+              </div>
+            </div>
+            <button id="btn-streak-action" class="btn-secondary"
+              style="padding: 0.45rem 0.85rem; font-size: 0.8rem; min-height: 36px;">
+              + Catat
+            </button>
+          </div>
+
+          <!-- RINGKASAN PROGRESS BUDGETING & TARGET TABUNGAN -->
+          <div class="dashboard-progress-grid">
+            <div class="progress-section-card">
+              <div class="section-head-row">
+                <h3>Progres Budgeting</h3>
+                <button class="link-action" data-nav="budgeting">Lihat Semua &rarr;</button>
+              </div>
+              <div id="dashboard-budget-list" class="progress-item-list">
+                <div class="empty-state" style="padding: 1.5rem 0;">Belum ada anggaran diatur.</div>
+              </div>
+            </div>
+
+            <div class="progress-section-card">
+              <div class="section-head-row">
+                <h3>Target Tabungan</h3>
+                <button class="link-action" data-nav="savings">Lihat Semua &rarr;</button>
+              </div>
+              <div id="dashboard-savings-list" class="progress-item-list">
+                <div class="empty-state" style="padding: 1.5rem 0;">Belum ada target tabungan dibuat.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIWAYAT TRANSAKSI TERBARU (GAYA LIST FINORA) -->
+          <div class="data-card">
+            <div class="section-head-row">
+              <h3>Riwayat Transaksi Terbaru</h3>
+              <button class="link-action" data-nav="reports">Lihat Semua &rarr;</button>
+            </div>
+            <div id="dashboard-recent-list" class="finora-trx-list">
+              <div class="empty-state">Belum ada transaksi tercatat. Tekan (+) untuk mulai.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 2: ANALYTICS (SPENDING ANALYTICS PERSIS FOTO)                  -->
+        <!-- =================================================================== -->
+        <section id="view-analytics" class="view-section">
+          <div class="view-page-header">
+            <button class="icon-btn back-btn" onclick="switchView('dashboard')" title="Kembali ke Home">
+              <i data-feather="arrow-left"></i>
+            </button>
+            <h2 class="view-page-title">Analisis Pengeluaran</h2>
+            <button id="btn-analytics-calendar" class="icon-btn" title="Pilih Rentang Tanggal Kustom">
+              <i data-feather="calendar"></i>
+            </button>
+          </div>
+
+          <!-- PILL PERIODE: MINGGU / BULAN / TAHUN -->
+          <div class="analytics-period-pills">
+            <button type="button" class="analytics-pill" data-aperiod="week">Minggu</button>
+            <button type="button" class="analytics-pill active" data-aperiod="month">Bulan</button>
+            <button type="button" class="analytics-pill" data-aperiod="year">Tahun</button>
+          </div>
+
+          <!-- PANEL RENTANG TANGGAL KUSTOM ANALISIS (MUNCUL SAAT IKON KALENDER DIKLIK) -->
+          <div id="analytics-custom-dates" class="data-card" style="display: none; padding: 0.9rem 1.1rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--accent-forest);">Rentang Tanggal Kustom</span>
+              <button type="button" id="btn-close-analytics-custom" class="link-action" style="font-size: 0.78rem;">Tutup</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+              <div>
+                <label style="font-size: 0.74rem; color: var(--text-muted);">Dari Tanggal</label>
+                <input type="date" id="analytics-start-date" class="form-control" style="font-size: 0.85rem; padding: 0.45rem 0.7rem;">
+              </div>
+              <div>
+                <label style="font-size: 0.74rem; color: var(--text-muted);">Sampai Tanggal</label>
+                <input type="date" id="analytics-end-date" class="form-control" style="font-size: 0.85rem; padding: 0.45rem 0.7rem;">
+              </div>
+            </div>
+          </div>
+
+          <!-- TOTAL PENGELUARAN BESAR -->
+          <div class="data-card">
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">Total Pengeluaran</div>
+            <div id="analytics-total-spending" class="tabular-nums"
+              style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin: 0.25rem 0;">Rp 0</div>
+            <div id="analytics-vs-last" style="font-size: 0.82rem; font-weight: 600; color: var(--accent-emerald); margin-bottom: 1.25rem;">
+              0% dibanding periode sebelumnya
+            </div>
+
+            <!-- BAR CHART BULANAN EMERALD -->
+            <div class="chart-canvas-wrapper" style="height: 230px;">
+              <canvas id="chart-cashflow"></canvas>
+            </div>
+          </div>
+
+          <!-- TOP SPENDING CATEGORIES (PERSIS LIST DI FOTO) -->
+          <div class="data-card">
+            <div class="section-head-row">
+              <h3>Kategori Pengeluaran Teratas</h3>
+              <button class="link-action" data-nav="reports">Detail &rarr;</button>
+            </div>
+            <div id="analytics-top-categories" class="finora-trx-list">
+              <div class="empty-state">Belum ada data pengeluaran pada periode ini.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 3: BUDGETING (EMERALD HERO + DONUT BREAKDOWN + MONEY TIP)      -->
+        <!-- =================================================================== -->
+        <section id="view-budgeting" class="view-section">
+          <div class="view-page-header">
+            <button class="icon-btn back-btn" onclick="switchView('dashboard')" title="Kembali ke Home">
+              <i data-feather="arrow-left"></i>
+            </button>
+            <h2 class="view-page-title">Budgeting</h2>
+            <button id="btn-add-budget" class="btn-primary" style="padding: 0.45rem 0.9rem; min-height: 36px; font-size: 0.82rem;">
+              + Atur Anggaran
+            </button>
+          </div>
+
+          <!-- KARTU HERO BUDGET BULANAN EMERALD -->
+          <div class="finora-budget-hero">
+            <div>
+              <div style="font-size: 0.82rem; opacity: 0.85;">Total Anggaran Aktif</div>
+              <div id="budget-hero-limit" class="tabular-nums" style="font-size: 1.85rem; font-weight: 800; margin-top: 0.2rem;">Rp 0</div>
+            </div>
+            <div class="budget-hero-track">
+              <div id="budget-hero-bar" class="budget-hero-fill" style="width: 0%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.95;" class="tabular-nums">
+              <span id="budget-hero-spent">Rp 0 terpakai</span>
+              <span id="budget-hero-remaining">Rp 0 tersisa</span>
+            </div>
+          </div>
+
+          <!-- SPENDING BREAKDOWN DONUT + LEGEND -->
+          <div class="data-card">
+            <h3 style="margin-bottom: 1rem;">Rincian Pengeluaran (Breakdown)</h3>
+            <div class="budget-breakdown-grid">
+              <div class="chart-canvas-wrapper" style="height: 190px;">
+                <canvas id="chart-categories"></canvas>
+              </div>
+              <div id="budget-breakdown-legend" class="breakdown-legend-list">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- MONEY TIP CARD MINT -->
+          <div id="budget-money-tip" class="money-tip-card">
+            <div class="money-tip-icon">
+              <i data-feather="zap" style="width: 18px; height: 18px;"></i>
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 0.88rem; color: var(--accent-forest);">Tips Keuangan</div>
+              <div id="money-tip-text" style="font-size: 0.82rem; color: var(--text-secondary);">Atur batas anggaran agar pengeluaran Anda selalu terkendali di bawah 70%.</div>
+            </div>
+          </div>
+
+          <!-- DAFTAR KARTU ANGGARAN CUSTOM -->
+          <div class="data-card">
+            <div class="section-head-row">
+              <h3>Daftar Anggaran Anda</h3>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Harian, Mingguan, Bulanan &amp; Gabungan</span>
+            </div>
+            <div id="full-budget-list"
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem;">
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 4: GOALS / TARGET TABUNGAN IMPIAN                              -->
+        <!-- =================================================================== -->
+        <section id="view-savings" class="view-section">
+          <div class="view-page-header view-page-header-start">
+            <button class="icon-btn back-btn" onclick="switchView('dashboard')" title="Kembali ke Home">
+              <i data-feather="arrow-left"></i>
+            </button>
+            <h2 class="view-page-title">Target Tabungan</h2>
+          </div>
+
+          <!-- BANNER BUILD YOUR FUTURE -->
+          <div class="finora-goals-banner">
+            <div class="goals-banner-content">
+              <h3>Bangun Masa Depan Anda</h3>
+              <p>Tetapkan target, setor dari dompet secara langsung, dan pantau progres impian Anda.</p>
+            </div>
+            <button type="button" id="btn-add-savings" class="goals-banner-cta">
+              + Target Baru
+            </button>
+          </div>
+
+          <!-- TAB TARGET SAYA / TERCAPAI -->
+          <div class="goals-tab-pills">
+            <button type="button" class="goals-pill active" data-gtab="active">Target Saya</button>
+            <button type="button" class="goals-pill" data-gtab="completed">Tercapai</button>
+          </div>
+
+          <div id="full-savings-list"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <!-- Daftar Kartu Tabungan Dinamis -->
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 5: RIWAYAT TRANSAKSI LENGKAP (TRANSACTIONS PERSIS FOTO)        -->
+        <!-- =================================================================== -->
+        <section id="view-reports" class="view-section">
+
+          <!-- KOP CETAK KHUSUS LAPORAN PDF -->
+          <div class="print-header-banner">
+            <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Laporan Arus Kas JagaKas</h1>
+            <p style="font-size: 0.85rem; color: #555;">Dokumen Rekapitulasi Finansial Pribadi Terverifikasi</p>
+            <div style="font-size: 0.82rem; margin-top: 0.5rem;" id="print-date-info"></div>
+          </div>
+
+          <div class="view-page-header action-btns-no-print">
+            <button class="icon-btn back-btn" onclick="switchView('dashboard')" title="Kembali ke Home">
+              <i data-feather="arrow-left"></i>
+            </button>
+            <h2 class="view-page-title">Riwayat Transaksi</h2>
+            <div style="display: flex; gap: 0.4rem;">
+              <button id="btn-export-csv" class="icon-btn" title="Unduh CSV">
+                <i data-feather="download"></i>
+              </button>
+              <button id="btn-print-pdf" class="icon-btn" title="Cetak PDF">
+                <i data-feather="printer"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PILL FILTER JENIS + PENCARIAN -->
+          <div class="data-card report-filter-bar action-btns-no-print">
+            <div class="trx-filter-pills" style="margin-bottom: 0.85rem;">
+              <button type="button" class="trx-type-pill active" data-rtype="all">Semua</button>
+              <button type="button" class="trx-type-pill" data-rtype="income">Pemasukan</button>
+              <button type="button" class="trx-type-pill" data-rtype="expense">Pengeluaran</button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+              <input type="text" id="filter-search" class="form-control" placeholder="Cari catatan atau kategori..."
+                style="flex: 1; min-width: 180px; padding: 0.5rem 0.85rem; font-size: 0.85rem;">
+
+              <select id="filter-period" class="form-control"
+                style="width: auto; padding: 0.5rem 0.85rem; font-size: 0.85rem;">
+                <option value="month">Bulan Ini</option>
+                <option value="week">Minggu Ini</option>
+                <option value="last_month">Bulan Lalu</option>
+                <option value="year">Tahun Ini</option>
+                <option value="all">Semua Waktu</option>
+                <option value="custom">Rentang Tanggal</option>
+              </select>
+
+              <select id="filter-wallet" class="form-control"
+                style="width: auto; padding: 0.5rem 0.85rem; font-size: 0.85rem;">
+                <option value="all">Semua Dompet</option>
+              </select>
+
+              <select id="filter-type" style="display: none;">
+                <option value="all">Semua</option>
+                <option value="income">Pemasukan</option>
+                <option value="expense">Pengeluaran</option>
+              </select>
+
+              <div id="custom-date-inputs" style="display: none; align-items: center; gap: 0.4rem;">
+                <input type="date" id="filter-start-date" class="form-control"
+                  style="width: auto; padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+                <span>-</span>
+                <input type="date" id="filter-end-date" class="form-control"
+                  style="width: auto; padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+              </div>
+            </div>
+          </div>
+
+          <!-- RINGKASAN PERIODE LAPORAN -->
+          <div class="finance-summary-grid">
+            <div class="metric-card income">
+              <div class="metric-label">Total Masuk Terfilter</div>
+              <div id="report-stat-income" class="metric-value tabular-nums">+Rp 0</div>
+            </div>
+            <div class="metric-card expense">
+              <div class="metric-label">Total Keluar Terfilter</div>
+              <div id="report-stat-expense" class="metric-value tabular-nums">-Rp 0</div>
+            </div>
+            <div class="metric-card net-balance">
+              <div class="metric-label">Selisih Bersih (Net)</div>
+              <div id="report-stat-net" class="metric-value tabular-nums">Rp 0</div>
+            </div>
+          </div>
+
+          <!-- LIST TRANSAKSI TERKELOMPOK TANGGAL (GAYA FINORA) -->
+          <div class="data-card action-btns-no-print">
+            <div id="report-transactions-grouped" class="finora-grouped-list">
+              <div class="empty-state">Memuat data transaksi...</div>
+            </div>
+          </div>
+
+          <!-- TABEL KHUSUS CETAK PDF (@media print) -->
+          <div class="data-card print-only-table">
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jenis</th>
+                    <th>Dompet</th>
+                    <th>Kategori</th>
+                    <th>Catatan Transaksi</th>
+                    <th style="text-align: right;">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="report-transactions-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 6: PROFILE & PENGATURAN (PERSIS LAYAR PROFILE FINORA)          -->
+        <!-- =================================================================== -->
+        <section id="view-settings" class="view-section">
+
+          <!-- HEADER PROFIL ATAS -->
+          <div class="profile-hero-header">
+            <div id="profile-avatar-lg" class="profile-avatar-lg">U</div>
+            <div class="profile-hero-meta">
+              <h2 id="profile-name-lg">Pengguna JagaKas</h2>
+              <p id="profile-email-lg">akun@jagakas.app</p>
+            </div>
+          </div>
+
+          <!-- KARTU KESEHATAN KEUANGAN ANDA (EMERALD + CIRCULAR RING) -->
+          <div class="finora-health-card">
+            <div class="health-card-left">
+              <div class="health-card-sub">Kesehatan Keuangan Anda</div>
+              <div id="health-title" class="health-card-status">Sangat Prima</div>
+              <div id="health-advice" class="health-card-advice">Teruskan! Arus kas Anda berada di jalur yang sehat.</div>
+            </div>
+            <div class="health-ring-wrapper">
+              <svg class="health-ring-svg" viewBox="0 0 80 80">
+                <circle class="health-ring-bg" cx="40" cy="40" r="32" />
+                <circle id="health-ring-circle" class="health-ring-progress" cx="40" cy="40" r="32"
+                  stroke-dasharray="201" stroke-dashoffset="20" />
+              </svg>
+              <span id="health-badge-pct" class="health-ring-text tabular-nums">92%</span>
+            </div>
+          </div>
+
+          <!-- DAFTAR MENU PENGATURAN BERSIH -->
+          <div class="profile-menu-list">
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-edit-profile')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="user"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Edit Profil</div>
+                  <div class="pm-sub">Ubah nama tampilan &amp; cek akun Google terhubung</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" id="btn-manage-categories">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="tag"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Kelola Kategori Keuangan</div>
+                  <div class="pm-sub">Atur kategori pemasukan &amp; pengeluaran</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" id="btn-manage-wallets">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="credit-card"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Kelola Akun Dompet</div>
+                  <div class="pm-sub">Tambah, edit saldo awal, &amp; kelola rekening</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-appearance')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="sliders"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Tampilan &amp; Bahasa</div>
+                  <div class="pm-sub">Tema Terang / Gelap &amp; pilihan bahasa</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-security')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="shield"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Keamanan &amp; Privasi</div>
+                  <div class="pm-sub">Kelola PIN 4-digit opsional &amp; hapus data</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-export')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="download"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Ekspor Laporan</div>
+                  <div class="pm-sub">Unduh laporan CSV atau Cetak PDF</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-privacy')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="lock"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Kebijakan Privasi</div>
+                  <div class="pm-sub">Perlindungan data pribadi &amp; enkripsi RLS</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openModal('modal-help')">
+              <div class="pm-left">
+                <span class="pm-icon"><i data-feather="help-circle"></i></span>
+                <div class="pm-text">
+                  <div class="pm-title">Bantuan</div>
+                  <div class="pm-sub">Panduan cepat penggunaan JagaKas</div>
+                </div>
+              </div>
+              <i data-feather="chevron-right" class="pm-arrow"></i>
+            </button>
+          </div>
+
+          <!-- TOMBOL KELUAR AKUN (PILL SOFT MINT SEPERTI FOTO) -->
+          <button id="btn-logout" class="btn-logout-pill">
+            <span>Keluar Akun</span>
+            <i data-feather="log-out" style="width: 17px; height: 17px;"></i>
+          </button>
+
+          <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+            JagaKas Web App &bull; Supabase PostgreSQL &amp; RLS
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. NAVBAR MOBILE BAWAH (HOME - ANALYST - INPUT(+) - BUDGETING - GOALS)    -->
+  <!-- ========================================================================= -->
+  <nav id="mobile-nav" class="mobile-bottom-nav" style="display: none;">
+    <button class="nav-bottom-item active" data-view="dashboard">
+      <i data-feather="home"></i>
+      <span>Home</span>
+    </button>
+    <button class="nav-bottom-item" data-view="analytics">
+      <i data-feather="bar-chart-2"></i>
+      <span>Analyst</span>
+    </button>
+
+    <!-- TOMBOL INPUT TENGAH AGAK BESAR & MENONJOL -->
+    <button id="btn-mobile-add" class="nav-bottom-item action-btn-center" title="Catat Transaksi">
+      <div class="center-add-circle">
+        <i data-feather="plus"></i>
+      </div>
+    </button>
+
+    <button class="nav-bottom-item" data-view="budgeting">
+      <i data-feather="pie-chart"></i>
+      <span>Budgeting</span>
+    </button>
+    <button class="nav-bottom-item" data-view="savings">
+      <i data-feather="heart"></i>
+      <span>Goals</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================= -->
+  <!-- 4. MODALS & DIALOG POPUPS                                                 -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL AUTH: PILIHAN MASUK DENGAN GOOGLE ATAU EMAIL -->
+  <div id="modal-auth" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 420px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <img src="logo-icon.png" alt="JagaKas" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+          <h3 class="modal-title">Masuk ke JagaKas</h3>
+        </div>
+        <button class="close-modal-btn" data-close="modal-auth">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <!-- Opsi 1: Google OAuth -->
+      <button id="btn-auth-google" onclick="loginWithGoogle()" class="btn-primary"
+        style="width: 100%; margin-bottom: 1.25rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            fill="#4285F4" />
+          <path
+            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            fill="#34A853" />
+          <path
+            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+            fill="#FBBC05" />
+          <path
+            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+            fill="#EA4335" />
+        </svg>
+        Lanjutkan dengan Google
+      </button>
+
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">atau dengan email</span>
+        <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+      </div>
+
+      <!-- Opsi 2: Email & Password -->
+      <form id="form-auth-email">
+        <div class="form-group">
+          <label class="form-label">Alamat Email</label>
+          <input type="email" id="auth-email-input" class="form-control" placeholder="nama@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kata Sandi</label>
+          <input type="password" id="auth-password-input" class="form-control" placeholder="Minimal 6 karakter" required
+            minlength="6">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" id="btn-submit-signin" class="btn-primary" style="padding: 0.65rem;">
+            Masuk
+          </button>
+          <button type="button" id="btn-submit-signup" class="btn-secondary" style="padding: 0.65rem;">
+            Daftar Baru
+          </button>
+        </div>
+      </form>
+
+      <div
+        style="margin-top: 1.25rem; border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; text-align: center;">
+        <button id="btn-auth-demo-alt" onclick="enterDemoMode()" class="link-action" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <i data-feather="play-circle" style="width: 15px; height: 15px;"></i> Buka Langsung Mode Demo (Tanpa Akun)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: INPUT TRANSAKSI CEPAT (+) -->
+  <div id="modal-transaction" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-trx-title" class="modal-title">Catat Transaksi Baru</h3>
+        <button class="close-modal-btn" data-close="modal-transaction">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <form id="form-transaction">
+        <input type="hidden" id="trx-id" value="">
+
+        <div class="type-switch-tabs">
+          <button type="button" id="tab-trx-expense" class="type-tab-btn active expense">Pengeluaran (-)</button>
+          <button type="button" id="tab-trx-income" class="type-tab-btn income">Pemasukan (+)</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nominal Uang (Rp)</label>
+          <input type="number" id="trx-amount" class="form-control tabular-nums" placeholder="0" min="1" step="any"
+            required style="font-size: 1.25rem; font-weight: 700;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Akun Dompet / Rekening</label>
+          <select id="trx-wallet" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select id="trx-category" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tanggal Transaksi</label>
+          <input type="date" id="trx-date" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Catatan (Opsional)</label>
+          <input type="text" id="trx-notes" class="form-control" placeholder="Contoh: Makan siang nasi padang">
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          Simpan Transaksi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RINCIAN ASET SELURUH DOMPET -->
+  <div id="modal-wallets-detail" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Rincian Aset Seluruh Dompet</h3>
+        <button class="close-modal-btn" data-close="modal-wallets-detail">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+        Berikut saldo aktual yang terdistribusi di setiap rekening, e-wallet, dan uang tunai Anda:
+      </p>
+
+      <div id="wallets-breakdown-container"></div>
+
+      <div
+        style="margin-top: 1.25rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700;">Total Akumulasi</span>
+        <span id="breakdown-total-sum" class="tabular-nums"
+          style="font-size: 1.25rem; font-weight: 800; color: var(--accent-forest);">Rp 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TAMBAH / ATUR BUDGET (MULTI-KATEGORI & CUSTOM PERIODE) -->
+  <div id="modal-budget" class="modal-overlay">
+    <div class="modal-sheet budget-modal-card">
+      <div class="modal-header">
+        <h3 id="modal-budget-title" class="modal-title">Atur Batas Anggaran</h3>
+        <button class="close-modal-btn" data-close="modal-budget">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <form id="form-budget">
+        <input type="hidden" id="budget-id" value="">
+
+        <div class="budget-mode-toggle">
+          <button type="button" class="budget-mode-btn active" id="btn-budget-mode-select">
+            <i data-feather="check" style="width: 14px; height: 14px; margin-right: 4px;"></i> Pilih Kategori
+          </button>
+          <button type="button" class="budget-mode-btn" id="btn-budget-mode-all">
+            Semua Kategori
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nama Anggaran (Opsional)</label>
+          <input type="text" id="budget-name" class="form-control" placeholder="Contoh: Kebutuhan Mingguan / Anggaran Makan">
+        </div>
+
+        <div id="budget-cat-selection-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+            <label id="budget-cat-select-count" class="form-label" style="margin-bottom: 0; font-weight: 700;">
+              Pilih Kategori (0 dipilih)
+            </label>
+            <button type="button" id="btn-budget-select-all" class="link-action" style="font-size: 0.82rem;">
+              Pilih Semua
+            </button>
+          </div>
+          <div id="budget-categories-chips" class="category-multi-select-box"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Jumlah Anggaran (Rp)</label>
+          <input type="number" id="budget-limit" class="form-control tabular-nums" placeholder="0"
+            min="1000" step="any" required style="font-size: 1.3rem; font-weight: 700; color: var(--accent-forest);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Periode Anggaran</label>
+          <div class="budget-period-pills">
+            <button type="button" class="budget-period-pill" data-period="daily">Harian</button>
+            <button type="button" class="budget-period-pill" data-period="weekly">Mingguan</button>
+            <button type="button" class="budget-period-pill active" data-period="monthly">Bulanan</button>
+            <button type="button" class="budget-period-pill" data-period="custom">Kustom</button>
+          </div>
+
+          <div id="budget-custom-dates" style="display: none; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+            <div>
+              <label style="font-size: 0.75rem; color: var(--text-muted);">Mulai</label>
+              <input type="date" id="budget-start-date" class="form-control" style="font-size: 0.85rem;">
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: var(--text-muted);">Selesai</label>
+              <input type="date" id="budget-end-date" class="form-control" style="font-size: 0.85rem;">
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.65rem; margin-top: 1.25rem;">
+          <button type="button" class="btn-secondary" data-close="modal-budget">Batal</button>
+          <button type="submit" id="btn-submit-budget" class="btn-primary">Simpan Anggaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TAMBAH TARGET TABUNGAN -->
+  <div id="modal-savings" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-savings-title" class="modal-title">Target Tabungan Impian</h3>
+        <button class="close-modal-btn" data-close="modal-savings">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <form id="form-savings">
+        <input type="hidden" id="savings-id" value="">
+        <div class="form-group">
+          <label class="form-label">Nama Target Tabungan</label>
+          <input type="text" id="savings-name" class="form-control" placeholder="Contoh: Dana Darurat / Beli Laptop"
+            required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Nominal (Rp)</label>
+          <input type="number" id="savings-target" class="form-control tabular-nums" placeholder="0" min="1" step="any"
+            required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Terkumpul Saat Ini (Rp)</label>
+          <input type="number" id="savings-current" class="form-control tabular-nums" placeholder="0" min="0" step="any" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Tanggal Tercapai (Opsional)</label>
+          <input type="date" id="savings-date" class="form-control">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          Simpan Target Tabungan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4B: SETOR DANA TABUNGAN (POTONG SALDO DOMPET OTOMATIS) -->
+  <div id="modal-topup-savings" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Setor ke Tabungan</h3>
+          <div id="topup-goal-name" style="font-size: 0.85rem; color: var(--accent-forest); font-weight: 700; margin-top: 2px;">Target Tabungan</div>
+        </div>
+        <button class="close-modal-btn" data-close="modal-topup-savings">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <form id="form-topup-savings">
+        <input type="hidden" id="topup-savings-id" value="">
+
+        <div class="form-group">
+          <label class="form-label">Nominal Setoran (Rp)</label>
+          <input type="number" id="topup-amount" class="form-control tabular-nums" placeholder="0" min="1" step="any" required
+            style="font-size: 1.35rem; font-weight: 700; color: var(--accent-forest);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Potong dari Akun Dompet / Rekening</label>
+          <select id="topup-wallet" class="form-control" required></select>
+          <small style="color: var(--text-secondary); font-size: 0.78rem; display: block; margin-top: 4px;">
+            Saldo dompet yang Anda pilih akan otomatis dipotong untuk setoran ini.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tanggal Setor</label>
+          <input type="date" id="topup-date" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="topup-notes" class="form-control" placeholder="Contoh: Sisihan gaji bulanan">
+        </div>
+
+        <button type="submit" id="btn-submit-topup" class="btn-primary" style="width: 100%; margin-top: 0.75rem; min-height: 44px; font-size: 0.95rem;">
+          Konfirmasi Setoran Tabungan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: KELOLA KATEGORI (CRUD DUAL COLUMN: PENGELUARAN & PEMASUKAN) -->
+  <div id="modal-manage-categories" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Kelola Kategori Transaksi</h3>
+        <button class="close-modal-btn" data-close="modal-manage-categories">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <form id="form-add-category"
+        style="margin-bottom: 1.5rem; background: var(--bg-secondary); padding: 1.15rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <input type="hidden" id="edit-cat-id" value="">
+        <div id="cat-form-title" style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--accent-forest);">Tambah Kategori Baru</div>
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Nama Kategori</label>
+            <input type="text" id="new-cat-name" class="form-control" placeholder="Nama Kategori (misal: Investasi)" required>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Jenis Kategori</label>
+            <select id="new-cat-type" class="form-control">
+              <option value="expense">Pengeluaran (-)</option>
+              <option value="income">Pemasukan (+)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" id="btn-submit-cat" class="btn-primary" style="flex: 1; min-height: 40px; font-size: 0.88rem;">
+            + Tambah Kategori
+          </button>
+          <button type="button" id="btn-cancel-edit-cat" class="btn-secondary" style="display: none; min-height: 40px; font-size: 0.88rem;">
+            Batal
+          </button>
+        </div>
+      </form>
+
+      <div class="category-dual-container">
+        <div class="category-column-box expense-side">
+          <div class="category-column-title-row">
+            <span class="category-column-title" style="color: var(--expense-red);">
+              <i data-feather="arrow-up-right" style="width: 15px; height: 15px;"></i> Pengeluaran
+            </span>
+            <span id="count-cat-expense" class="badge-category">0</span>
+          </div>
+          <div id="category-expense-list" style="max-height: 280px; overflow-y: auto;"></div>
+        </div>
+
+        <div class="category-column-box income-side">
+          <div class="category-column-title-row">
+            <span class="category-column-title" style="color: var(--income-green);">
+              <i data-feather="arrow-down-left" style="width: 15px; height: 15px;"></i> Pemasukan
+            </span>
+            <span id="count-cat-income" class="badge-category">0</span>
+          </div>
+          <div id="category-income-list" style="max-height: 280px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: KELOLA DOMPET (CRUD + SALDO AWAL & EDIT) -->
+  <div id="modal-manage-wallets" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Kelola Akun Dompet / Rekening</h3>
+        <button class="close-modal-btn" data-close="modal-manage-wallets">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <form id="form-add-wallet"
+        style="margin-bottom: 1.5rem; background: var(--bg-secondary); padding: 1.15rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <input type="hidden" id="edit-wallet-id" value="">
+        <div id="wallet-form-title" style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--accent-forest);">Tambah Dompet Baru</div>
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.78rem;">Nama Dompet / Rekening</label>
+          <input type="text" id="new-wallet-name" class="form-control" placeholder="Contoh: Seabank / BCA / Dana" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Jenis Akun</label>
+            <select id="new-wallet-type" class="form-control">
+              <option value="bank">Rekening Bank</option>
+              <option value="ewallet">E-Wallet</option>
+              <option value="cash">Tunai (Cash)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Saldo Awal (Rp)</label>
+            <input type="number" id="new-wallet-initial" class="form-control tabular-nums" placeholder="0" value="0">
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" id="btn-submit-wallet" class="btn-primary" style="flex: 1; min-height: 40px; font-size: 0.88rem;">
+            + Simpan Dompet
+          </button>
+          <button type="button" id="btn-cancel-edit-wallet" class="btn-secondary" style="display: none; min-height: 40px; font-size: 0.88rem;">
+            Batal
+          </button>
+        </div>
+      </form>
+
+      <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.6rem;">Daftar Dompet Anda</div>
+      <div id="wallets-crud-list" style="max-height: 280px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: EDIT PROFIL & INFO AKUN GOOGLE -->
+  <div id="modal-edit-profile" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Profil Pengguna</h3>
+        <button class="close-modal-btn" data-close="modal-edit-profile">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Tampilan</label>
+        <input type="text" id="setting-display-name" class="form-control" placeholder="Nama Anda">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Akun Google / Email Terhubung</label>
+        <input type="text" id="setting-connected-email" class="form-control" readonly style="background: var(--bg-secondary); color: var(--text-muted);">
+      </div>
+      <button id="btn-save-profile" class="btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Simpan Perubahan Profil
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 8: TAMPILAN & BAHASA (TANPA FORMAT MATA UANG) -->
+  <div id="modal-appearance" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Tampilan &amp; Bahasa</h3>
+        <button class="close-modal-btn" data-close="modal-appearance">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tema Aplikasi</label>
+        <select id="setting-theme" class="form-control">
+          <option value="light">Mode Terang Bersih (Mint Paper)</option>
+          <option value="dark">Mode Gelap Lembut (Soft Charcoal)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bahasa Antarmuka</label>
+        <select id="setting-language" class="form-control">
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" data-close="modal-appearance" style="width: 100%; margin-top: 0.5rem;">
+        Selesai
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 9: KEAMANAN & PRIVASI (KELOLA PIN & HAPUS DATA) -->
+  <div id="modal-security" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Keamanan &amp; Privasi</h3>
+        <button class="close-modal-btn" data-close="modal-security">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="form-group"
+        style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
+        <div>
+          <div style="font-weight: 600; font-size: 0.92rem;">Kunci Aplikasi dengan PIN 4-Digit</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Opsional: minta verifikasi PIN saat dibuka</div>
+        </div>
+        <input type="checkbox" id="setting-pin-toggle" style="width: 20px; height: 20px; cursor: pointer;">
+      </div>
+      <div style="margin-top: 1.25rem;">
+        <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem;">Zona Berbahaya</div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Menghapus seluruh transaksi, anggaran, dan target tabungan Anda secara permanen.
+        </p>
+        <button id="btn-danger-reset" class="btn-secondary"
+          style="width: 100%; color: var(--expense-red); border-color: var(--expense-red); font-size: 0.85rem;">
+          <i data-feather="trash-2" style="width: 14px; height: 14px;"></i> Hapus Seluruh Data Transaksi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: EKSPOR LAPORAN -->
+  <div id="modal-export" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Ekspor Laporan Keuangan</h3>
+        <button class="close-modal-btn" data-close="modal-export">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        Unduh salinan lengkap seluruh catatan arus kas Anda dalam format Spreadsheet (CSV) atau cetak dokumen PDF rapi.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+        <button type="button" onclick="exportToCSV(); closeModal('modal-export');" class="btn-secondary" style="width: 100%;">
+          <i data-feather="download" style="width: 16px; height: 16px;"></i> Unduh Data CSV (Excel / Sheets)
+        </button>
+        <button type="button" onclick="closeModal('modal-export'); switchView('reports'); setTimeout(printReportPDF, 250);" class="btn-primary" style="width: 100%;">
+          <i data-feather="printer" style="width: 16px; height: 16px;"></i> Cetak Laporan PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 11: KEBIJAKAN PRIVASI -->
+  <div id="modal-privacy" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Kebijakan Privasi JagaKas</h3>
+        <button class="close-modal-btn" data-close="modal-privacy">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.65;">
+        <p style="margin-bottom: 0.75rem;">
+          <b>1. Isolasi Data Penuh (Row Level Security):</b> Seluruh catatan keuangan, dompet, kategori, anggaran, dan target tabungan Anda tersimpan di database PostgreSQL Supabase dengan kebijakan keamanan RLS. Hanya akun Anda sendiri yang dapat membaca dan mengubah data Anda.
+        </p>
+        <p style="margin-bottom: 0.75rem;">
+          <b>2. Autentikasi Aman:</b> Login Google dan Email dikelola langsung melalui sistem autentikasi terenkripsi Supabase Auth. JagaKas tidak pernah menyimpan kata sandi Anda dalam bentuk teks biasa.
+        </p>
+        <p>
+          <b>3. Kepemilikan Data:</b> Anda memiliki kontrol penuh untuk mengekspor seluruh data Anda (CSV/PDF) maupun menghapus seluruh data Anda kapan saja melalui menu Keamanan &amp; Privasi.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 12: BANTUAN -->
+  <div id="modal-help" class="modal-overlay">
+    <div class="modal-sheet" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Bantuan &amp; Panduan Cepat</h3>
+        <button class="close-modal-btn" data-close="modal-help">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.65;">
+        <p style="margin-bottom: 0.65rem;"><b>• Catat Transaksi Cepat:</b> Tekan tombol <b>(+)</b> di tengah bawah (HP) atau <b>Catat Transaksi</b> di sidebar kiri (Laptop).</p>
+        <p style="margin-bottom: 0.65rem;"><b>• Setor Tabungan:</b> Buka menu <b>Goals</b>, tekan <b>+ Setor Tabungan</b> pada target Anda. Saldo dompet yang dipilih akan otomatis terpotong.</p>
+        <p style="margin-bottom: 0.65rem;"><b>• Budgeting Multi-Kategori:</b> Di menu <b>Budgeting</b>, Anda dapat menggabungkan beberapa kategori sekaligus dengan periode harian, mingguan, bulanan, atau kustom.</p>
+        <p><b>• Streak Api:</b> Catat minimal 1 transaksi setiap hari agar angka api konsistensi Anda terus bertambah.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 13: KUNCI PIN KEAMANAN -->
+  <div id="modal-pin-lock" class="modal-overlay" style="z-index: 999; background: var(--bg-primary);">
+    <div class="modal-sheet" style="text-align: center; max-width: 360px;">
+      <div style="width: 56px; height: 56px; margin: 0 auto 0.75rem; border-radius: var(--radius-full); background: var(--bg-secondary); display: grid; place-items: center;">
+        <i data-feather="lock" style="width: 26px; height: 26px; color: var(--accent-forest);"></i>
+      </div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">JagaKas Terkunci</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Masukkan 4 digit PIN keamanan Anda</p>
+      <input type="password" id="input-pin-code" maxlength="4" class="form-control tabular-nums" placeholder="••••"
+        style="text-align: center; font-size: 1.8rem; letter-spacing: 0.5rem; margin-bottom: 1rem;">
+      <button id="btn-unlock-pin" class="btn-primary" style="width: 100%;">Buka Kunci</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI confirm() & prompt()) -->
+  <div id="modal-confirm-custom" class="modal-overlay" style="z-index: 200;">
+    <div class="modal-sheet" style="max-width: 380px; text-align: center; padding: 1.75rem 1.5rem;">
+      <div id="confirm-icon-wrap" style="width: 52px; height: 52px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center;">
+        <i data-feather="alert-triangle" id="confirm-icon" style="width: 26px; height: 26px;"></i>
+      </div>
+      <h3 id="confirm-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem;">Konfirmasi</h3>
+      <p id="confirm-message" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.55;"></p>
+      <div id="confirm-input-wrap" style="display: none; margin-bottom: 1.25rem;">
+        <input type="text" id="confirm-input" class="form-control" style="text-align: center; font-weight: 600;">
+      </div>
+      <div style="display: flex; gap: 0.65rem;">
+        <button id="confirm-cancel-btn" class="btn-secondary" style="flex: 1; min-height: 44px;">Batal</button>
+        <button id="confirm-ok-btn" class="btn-primary" style="flex: 1; min-height: 44px; background: #dc2626;">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP JAVASCRIPT -->
+  <script src="app.js"></script>
+</body>
+
+</html>
