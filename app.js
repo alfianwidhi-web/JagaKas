@@ -942,7 +942,7 @@
           return `
             <div class="finora-trx-item">
               <div class="trx-item-left">
-                <div class="trx-icon-badge" style="background: ${item.color || '#0e744c'};">
+                <div class="trx-icon-badge" style="background: ${item.color || '#0e744c'}; color: #ffffff;">
                   <i data-feather="${getCategoryIcon(item.name, 'expense')}" style="width: 18px; height: 18px;"></i>
                 </div>
                 <div class="trx-item-info">
