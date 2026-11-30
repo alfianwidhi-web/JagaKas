@@ -3,7 +3,7 @@
   "short_name": "JagaKas",
   "description": "Catat arus kas harian, kendalikan anggaran, dan wujudkan target tabungan dengan aman di HP maupun laptop.",
   "id": "/",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

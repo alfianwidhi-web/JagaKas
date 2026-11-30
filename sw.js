@@ -4,12 +4,11 @@
  * ==============================================================================
  */
 
-const CACHE_NAME = 'jagakas-static-v1';
-const OFFLINE_URL = '/index.html';
+const CACHE_NAME = 'jagakas-static-v2';
+const OFFLINE_URL = '/';
 
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/style.css',
   '/app.js',
   '/manifest.json',
