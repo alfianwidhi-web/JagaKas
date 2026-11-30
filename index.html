@@ -7,7 +7,10 @@
   <title>JagaKas — Kendalikan Keuangan & Wujudkan Target Anda</title>
   <meta name="description"
     content="Aplikasi pencatatan keuangan pribadi modern, multi-user, aman dengan Supabase RLS, analisis cerdas, budgeting, target tabungan, dan streak harian.">
-  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="icon" type="image/png" href="logo-jagakas.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#143d2b">
+  <link rel="apple-touch-icon" href="/icon-192.png">
 
   <!-- BOOTSTRAP: Fungsi kritis didefinisikan SEBELUM CDN agar tombol SELALU berfungsi -->
   <script>
@@ -101,7 +104,7 @@
 
     <nav class="landing-nav">
       <div class="brand-badge">
-        <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+        <img src="logo-jagakas.png" alt="Logo JagaKas" class="brand-logo-img">
         <span>JagaKas</span>
       </div>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -115,7 +118,7 @@
     <main class="landing-hero">
       <div class="hero-left">
         <div class="hero-tag">
-          <img src="logo-icon.png" alt="JagaKas" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <img src="logo-jagakas.png" alt="JagaKas" style="width: 20px; height: 20px; border-radius: 6px; object-fit: cover;">
           <span>Keuangan Pribadi Multi-User &amp; Aman</span>
         </div>
         <h1 class="hero-title">
@@ -222,7 +225,7 @@
     <aside class="app-sidebar">
       <div class="sidebar-header">
         <div class="brand-badge">
-          <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+          <img src="logo-jagakas.png" alt="Logo JagaKas" class="brand-logo-img">
           <span>JagaKas</span>
         </div>
       </div>
@@ -256,18 +259,17 @@
     <!-- AREA KONTEN UTAMA -->
     <div class="app-main">
 
-      <!-- HEADER APLIKASI DINAMIS (PROFILE, JAM & TANGGAL, SETTING) -->
+      <!-- HEADER APLIKASI DINAMIS (USERNAME + TANGGAL + SETTING) -->
       <header class="app-header">
         <div class="header-user-info" id="header-profile-trigger" title="Buka Profil & Pengaturan" style="cursor: pointer;">
           <div id="user-avatar" class="user-avatar-circle">U</div>
           <div class="user-greeting">
             <div class="user-greeting-row">
-              <span id="user-greeting-prefix" class="user-name-title">Selamat Datang,</span>
               <span id="user-display-name" class="user-name-title">Pengguna JagaKas</span>
               <span id="demo-mode-tag" class="metric-pill-tag"
                 style="display: none; background: #fef3c7; color: #92400e; font-weight: 700;">Demo</span>
             </div>
-            <span id="live-clock" class="live-clock-badge">Memuat waktu...</span>
+            <span id="live-clock" class="live-clock-badge">Memuat tanggal...</span>
           </div>
         </div>
         <div class="header-actions">
@@ -365,15 +367,11 @@
               <div class="streak-info">
                 <h4>
                   <span id="streak-title">Api Konsistensi</span>
-                  <span id="streak-badge" class="streak-badge-count tabular-nums">0</span>
                 </h4>
                 <p id="streak-desc">Catat transaksi hari ini agar api konsistensi tetap menyala.</p>
               </div>
             </div>
-            <button id="btn-streak-action" class="btn-secondary"
-              style="padding: 0.45rem 0.85rem; font-size: 0.8rem; min-height: 36px;">
-              + Catat
-            </button>
+            <span id="streak-badge" class="streak-badge-count-lg tabular-nums">0</span>
           </div>
 
           <!-- RINGKASAN PROGRESS BUDGETING & TARGET TABUNGAN -->
@@ -865,7 +863,7 @@
     <div class="modal-sheet" style="max-width: 420px;">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <img src="logo-icon.png" alt="JagaKas" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+          <img src="logo-jagakas.png" alt="JagaKas" style="width: 28px; height: 28px; border-radius: 8px; object-fit: cover;">
           <h3 class="modal-title">Masuk ke JagaKas</h3>
         </div>
         <button class="close-modal-btn" data-close="modal-auth">
@@ -1447,8 +1445,79 @@
     </div>
   </div>
 
+  <!-- BANNER HALUS INSTAL PWA (MUNCUL OTOMATIS DI BROWSER HP SAAT DIDUKUNG) -->
+  <div id="pwa-install-banner" class="pwa-install-banner" role="region" aria-label="Instal Aplikasi JagaKas">
+    <div class="pwa-install-left">
+      <img src="/icon-192.png" alt="JagaKas" class="pwa-install-icon">
+      <div class="pwa-install-text">
+        <div class="pwa-install-title">Instal Aplikasi JagaKas</div>
+        <div class="pwa-install-sub">Akses lebih cepat &amp; nyaman langsung dari layar utama HP</div>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" id="btn-pwa-install" class="btn-pwa-install">Instal</button>
+      <button type="button" id="btn-pwa-dismiss" class="btn-pwa-dismiss" aria-label="Tutup banner instalasi">&times;</button>
+    </div>
+  </div>
+
   <!-- APP JAVASCRIPT -->
   <script src="app.js"></script>
+
+  <!-- PENDAFTARAN SERVICE WORKER & HANDLER INSTALASI PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js')
+          .then(function (reg) {
+            console.info('JagaKas PWA: Service Worker terdaftar pada scope:', reg.scope);
+          })
+          .catch(function (err) {
+            console.warn('JagaKas PWA: Gagal mendaftarkan Service Worker:', err);
+          });
+      });
+    }
+
+    (function () {
+      var deferredPrompt = null;
+      var banner = document.getElementById('pwa-install-banner');
+      var btnInstall = document.getElementById('btn-pwa-install');
+      var btnDismiss = document.getElementById('btn-pwa-dismiss');
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        try {
+          if (sessionStorage.getItem('jagakas_pwa_dismissed') === 'true') return;
+        } catch (err) {}
+        if (banner) banner.classList.add('visible');
+      });
+
+      if (btnInstall) {
+        btnInstall.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            if (banner) banner.classList.remove('visible');
+          });
+        });
+      }
+
+      if (btnDismiss) {
+        btnDismiss.addEventListener('click', function () {
+          if (banner) banner.classList.remove('visible');
+          try {
+            sessionStorage.setItem('jagakas_pwa_dismissed', 'true');
+          } catch (err) {}
+        });
+      }
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        if (banner) banner.classList.remove('visible');
+      });
+    })();
+  </script>
 </body>
 
 </html>
