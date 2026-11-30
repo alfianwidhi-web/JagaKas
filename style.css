@@ -2113,7 +2113,63 @@ body {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #fff;
+  background-color: var(--accent-sage-soft);
+  color: var(--accent-forest);
+}
+
+.trx-icon-badge.income {
+  background-color: var(--income-soft);
+  color: var(--income-green);
+}
+
+.trx-icon-badge.expense {
+  background-color: var(--expense-soft);
+  color: var(--expense-red);
+}
+
+[data-theme="dark"] .trx-icon-badge.income {
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+
+[data-theme="dark"] .trx-icon-badge.expense {
+  background-color: rgba(248, 113, 113, 0.16);
+  color: #f87171;
+}
+
+.finora-trx-item.clean-card {
+  position: relative;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 6px rgba(15, 36, 25, 0.03);
+}
+
+.finora-trx-item.clean-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+}
+
+.finora-trx-item.clean-card.income::before {
+  background-color: var(--income-green);
+}
+
+.finora-trx-item.clean-card.expense::before {
+  background-color: var(--expense-red);
+}
+
+.finora-trx-item.clean-card .trx-icon-badge {
+  border-radius: 50%;
+}
+
+.finora-trx-item.clean-card .trx-item-amount.expense {
+  color: var(--expense-red);
 }
 
 .trx-item-info {
