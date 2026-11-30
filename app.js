@@ -1248,23 +1248,16 @@
         const w = wallets.find(item => item.id === t.wallet_id);
         const c = categories.find(item => item.id === t.category_id);
         const isInc = t.type === 'income';
-        const catColor = c ? c.color : (isInc ? '#0f8a4b' : '#0e744c');
         const title = t.notes || (c ? c.name : 'Transaksi');
 
         return `
-          <div class="finora-trx-item">
+          <div class="finora-trx-item clean-card ${t.type}">
             <div class="trx-item-left">
-              <div class="trx-icon-badge" style="background: ${catColor};">
+              <div class="trx-icon-badge ${t.type}">
                 <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 18px; height: 18px;"></i>
               </div>
               <div class="trx-item-info">
                 <div class="trx-item-title">${escapeHTML(title)}</div>
-                <div class="trx-item-sub">
-                  <span>${escapeHTML(c ? c.name : 'Lain-lain')}</span>
-                  <span>&bull;</span>
-                  <span>${formatDateIndo(t.transaction_date)}</span>
-                  ${w ? `<span>&bull; ${escapeHTML(w.name)}</span>` : ''}
-                </div>
               </div>
             </div>
             <div class="trx-item-right">
@@ -1371,33 +1364,26 @@
             gHtml += `<div class="trx-date-group-label">${label}</div>`;
             gHtml += `<div class="finora-trx-list" style="margin-bottom: 0.5rem;">`;
             groups[dateKey].forEach(t => {
-              const w = wallets.find(item => item.id === t.wallet_id);
               const c = categories.find(item => item.id === t.category_id);
               const isInc = t.type === 'income';
-              const catColor = c ? c.color : (isInc ? '#0f8a4b' : '#0e744c');
               const title = t.notes || (c ? c.name : 'Transaksi');
 
               gHtml += `
-                <div class="finora-trx-item">
+                <div class="finora-trx-item clean-card ${t.type}">
                   <div class="trx-item-left">
-                    <div class="trx-icon-badge" style="background: ${catColor};">
+                    <div class="trx-icon-badge ${t.type}">
                       <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 18px; height: 18px;"></i>
                     </div>
                     <div class="trx-item-info">
                       <div class="trx-item-title">${escapeHTML(title)}</div>
-                      <div class="trx-item-sub">
-                        <span>${escapeHTML(c ? c.name : 'Lain-lain')}</span>
-                        <span>&bull;</span>
-                        <span>${escapeHTML(w ? w.name : 'Umum')}</span>
-                      </div>
                     </div>
                   </div>
                   <div class="trx-item-right">
                     <span class="trx-item-amount tabular-nums ${t.type}">
                       ${isInc ? '+' : '-'}${formatCurrency(t.amount)}
                     </span>
-                    <button class="btn-delete-trx icon-btn" style="width: 30px; height: 30px; color: var(--expense-red);" data-id="${t.id}" title="Hapus">
-                      <i data-feather="trash-2" style="width: 14px; height: 14px;"></i>
+                    <button class="btn-delete-trx icon-btn" style="width: 28px; height: 28px; color: var(--expense-red); flex-shrink: 0;" data-id="${t.id}" title="Hapus">
+                      <i data-feather="trash-2" style="width: 13px; height: 13px;"></i>
                     </button>
                   </div>
                 </div>
@@ -2381,12 +2367,12 @@
 
       function update() {
         const now = new Date();
-        const optionsDate = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+        const optionsDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
         const dateStr = now.toLocaleDateString('id-ID', optionsDate);
         const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
         if (clockEl) {
-          clockEl.textContent = `${dateStr} • ${timeStr} WIB`;
+          clockEl.textContent = dateStr;
         }
         if (printDateEl) {
           printDateEl.textContent = `Dicetak pada: ${dateStr} pukul ${timeStr} WIB`;
@@ -2427,7 +2413,6 @@
       // Tombol Buka Modal Input Transaksi Cepat (+)
       const btnQuickAddDesktop = document.getElementById('btn-quick-add-desktop');
       const btnMobileAdd = document.getElementById('btn-mobile-add');
-      const btnStreakAction = document.getElementById('btn-streak-action');
 
       function openTrxModal() {
         if (wallets.length === 0) {
@@ -2441,7 +2426,6 @@
 
       if (btnQuickAddDesktop) btnQuickAddDesktop.onclick = openTrxModal;
       if (btnMobileAdd) btnMobileAdd.onclick = openTrxModal;
-      if (btnStreakAction) btnStreakAction.onclick = openTrxModal;
 
       // Klik Kartu Total Saldo Bersih -> Buka Rincian Aset Dompet
       const cardNetBalance = document.getElementById('card-net-balance');
@@ -2702,7 +2686,6 @@
             category_ids: isBudgetModeAll ? [] : selectedBudgetCats,
             category_id: !isBudgetModeAll && selectedBudgetCats.length === 1 ? selectedBudgetCats[0] : null,
             amount: limit,
-            monthly_limit: limit,
             period: currentBudgetPeriod,
             start_date: currentBudgetPeriod === 'custom' ? startDate : null,
             end_date: currentBudgetPeriod === 'custom' ? endDate : null,
