@@ -147,12 +147,13 @@ html, body {
 
 .landing-hero {
   flex: 1;
+  width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  padding: 1.75rem 1.15rem 2.75rem;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3rem;
+  gap: 2.25rem;
   align-items: center;
 }
 
@@ -302,11 +303,20 @@ html, body {
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0 1.5rem 4rem;
+  padding: 0 1.15rem 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    padding: 0 1.5rem 4rem;
+  }
 }
 
 .feature-box {
@@ -1666,13 +1676,13 @@ html, body {
    FINORA-INSPIRED EMERALD & MINT UI SYSTEM (JAGAKAS)
    ============================================================================== */
 
-/* Logo Resmi JagaKas */
+/* Logo Resmi JagaKas (Persegi Sudut Melengkung) */
 .brand-logo-img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   object-fit: cover;
-  border: 1.5px solid var(--border-color);
+  border: 1px solid rgba(10, 82, 54, 0.15);
   flex-shrink: 0;
 }
 
@@ -2723,4 +2733,185 @@ html, body {
   20%, 80% { transform: translate3d(2px, 0, 0); }
   30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
   40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+/* ==============================================================================
+   STREAK NOMINAL BESAR & KARTU TRANSAKSI BERSIH ANTI-CRASH
+   ============================================================================== */
+.streak-badge-count-lg {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+  color: #ffffff;
+  font-family: var(--font-numeric);
+  font-size: 1.45rem;
+  font-weight: 800;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 0.75rem;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.finora-trx-item.clean-card {
+  position: relative;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 6px rgba(15, 36, 25, 0.03);
+}
+
+.finora-trx-item.clean-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+}
+
+.finora-trx-item.clean-card.income::before {
+  background-color: var(--income-green);
+}
+
+.finora-trx-item.clean-card.expense::before {
+  background-color: var(--expense-red);
+}
+
+.finora-trx-item.clean-card .trx-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.finora-trx-item.clean-card .trx-icon-badge.income {
+  background-color: var(--income-soft);
+  color: var(--income-green);
+}
+
+.finora-trx-item.clean-card .trx-icon-badge.expense {
+  background-color: var(--expense-soft);
+  color: var(--expense-red);
+}
+
+.finora-trx-item.clean-card .trx-item-left {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.finora-trx-item.clean-card .trx-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.finora-trx-item.clean-card .trx-item-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.finora-trx-item.clean-card .trx-item-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.finora-trx-item.clean-card .trx-item-amount.income {
+  color: var(--income-green);
+}
+
+.finora-trx-item.clean-card .trx-item-amount.expense {
+  color: var(--expense-red);
+}
+
+/* ==============================================================================
+   LANDING PAGE MOBILE 1 LAYAR PENUH (TANPA SCROLL, BERSIH & ELEGAN)
+   ============================================================================== */
+@media (max-width: 859px) {
+  .landing-wrapper {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 85% 15%, rgba(22, 135, 90, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(10, 82, 54, 0.1) 0%, transparent 50%),
+                #f6faf8;
+  }
+
+  .landing-nav {
+    padding: 1.1rem 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .landing-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem 1.35rem 2rem;
+    gap: 0;
+  }
+
+  .hero-right,
+  #features-preview,
+  .features-grid {
+    display: none !important;
+  }
+
+  .hero-tag {
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(14, 116, 76, 0.15);
+  }
+
+  .hero-title {
+    font-size: clamp(1.95rem, 8vw, 2.45rem);
+    line-height: 1.14;
+    margin-bottom: 0.9rem;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .hero-cta-group .btn-pill-lg {
+    width: 100%;
+    min-height: 50px;
+    box-shadow: 0 6px 16px rgba(10, 82, 54, 0.18);
+  }
+
+  .hero-cta-group .btn-secondary.btn-pill-lg {
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.88);
+  }
+
+  .hero-signin-hint {
+    text-align: center;
+    margin-top: 1.15rem;
+    font-size: 0.86rem;
+  }
 }
