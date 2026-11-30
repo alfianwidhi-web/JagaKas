@@ -7,7 +7,7 @@
   <title>JagaKas — Kendalikan Keuangan & Wujudkan Target Anda</title>
   <meta name="description"
     content="Aplikasi pencatatan keuangan pribadi modern, multi-user, aman dengan Supabase RLS, analisis cerdas, budgeting, target tabungan, dan streak harian.">
-  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="icon" type="image/png" href="logo-jagakas.png">
 
   <!-- BOOTSTRAP: Fungsi kritis didefinisikan SEBELUM CDN agar tombol SELALU berfungsi -->
   <script>
@@ -101,7 +101,7 @@
 
     <nav class="landing-nav">
       <div class="brand-badge">
-        <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+        <img src="logo-jagakas.png" alt="Logo JagaKas" class="brand-logo-img">
         <span>JagaKas</span>
       </div>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -115,7 +115,7 @@
     <main class="landing-hero">
       <div class="hero-left">
         <div class="hero-tag">
-          <img src="logo-icon.png" alt="JagaKas" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <img src="logo-jagakas.png" alt="JagaKas" style="width: 20px; height: 20px; border-radius: 6px; object-fit: cover;">
           <span>Keuangan Pribadi Multi-User &amp; Aman</span>
         </div>
         <h1 class="hero-title">
@@ -222,7 +222,7 @@
     <aside class="app-sidebar">
       <div class="sidebar-header">
         <div class="brand-badge">
-          <img src="logo-icon.png" alt="Logo JagaKas" class="brand-logo-img">
+          <img src="logo-jagakas.png" alt="Logo JagaKas" class="brand-logo-img">
           <span>JagaKas</span>
         </div>
       </div>
@@ -256,18 +256,17 @@
     <!-- AREA KONTEN UTAMA -->
     <div class="app-main">
 
-      <!-- HEADER APLIKASI DINAMIS (PROFILE, JAM & TANGGAL, SETTING) -->
+      <!-- HEADER APLIKASI DINAMIS (USERNAME + TANGGAL + SETTING) -->
       <header class="app-header">
         <div class="header-user-info" id="header-profile-trigger" title="Buka Profil & Pengaturan" style="cursor: pointer;">
           <div id="user-avatar" class="user-avatar-circle">U</div>
           <div class="user-greeting">
             <div class="user-greeting-row">
-              <span id="user-greeting-prefix" class="user-name-title">Selamat Datang,</span>
               <span id="user-display-name" class="user-name-title">Pengguna JagaKas</span>
               <span id="demo-mode-tag" class="metric-pill-tag"
                 style="display: none; background: #fef3c7; color: #92400e; font-weight: 700;">Demo</span>
             </div>
-            <span id="live-clock" class="live-clock-badge">Memuat waktu...</span>
+            <span id="live-clock" class="live-clock-badge">Memuat tanggal...</span>
           </div>
         </div>
         <div class="header-actions">
@@ -365,15 +364,11 @@
               <div class="streak-info">
                 <h4>
                   <span id="streak-title">Api Konsistensi</span>
-                  <span id="streak-badge" class="streak-badge-count tabular-nums">0</span>
                 </h4>
                 <p id="streak-desc">Catat transaksi hari ini agar api konsistensi tetap menyala.</p>
               </div>
             </div>
-            <button id="btn-streak-action" class="btn-secondary"
-              style="padding: 0.45rem 0.85rem; font-size: 0.8rem; min-height: 36px;">
-              + Catat
-            </button>
+            <span id="streak-badge" class="streak-badge-count-lg tabular-nums">0</span>
           </div>
 
           <!-- RINGKASAN PROGRESS BUDGETING & TARGET TABUNGAN -->
@@ -865,7 +860,7 @@
     <div class="modal-sheet" style="max-width: 420px;">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <img src="logo-icon.png" alt="JagaKas" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+          <img src="logo-jagakas.png" alt="JagaKas" style="width: 28px; height: 28px; border-radius: 8px; object-fit: cover;">
           <h3 class="modal-title">Masuk ke JagaKas</h3>
         </div>
         <button class="close-modal-btn" data-close="modal-auth">
