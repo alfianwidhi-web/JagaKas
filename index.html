@@ -108,9 +108,9 @@
         <span>JagaKas</span>
       </div>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <button id="btn-login-nav" onclick="openModal('modal-auth')" class="btn-secondary"
-          style="padding: 0.5rem 1.1rem; font-size: 0.88rem; min-height: 40px;">
-          Masuk
+        <button id="btn-download-apk-nav" onclick="handleDownloadApk()" class="btn-primary"
+          style="padding: 0.55rem 1.15rem; font-size: 0.88rem; min-height: 40px; border-radius: var(--radius-full); background-color: var(--accent-forest); color: #ffffff;">
+          <i data-feather="download" style="width: 15px; height: 15px;"></i> Download Apk
         </button>
       </div>
     </nav>
@@ -1445,25 +1445,10 @@
     </div>
   </div>
 
-  <!-- BANNER HALUS INSTAL PWA (MUNCUL OTOMATIS DI BROWSER HP SAAT DIDUKUNG) -->
-  <div id="pwa-install-banner" class="pwa-install-banner" role="region" aria-label="Instal Aplikasi JagaKas">
-    <div class="pwa-install-left">
-      <img src="/icon-192.png" alt="JagaKas" class="pwa-install-icon">
-      <div class="pwa-install-text">
-        <div class="pwa-install-title">Instal Aplikasi JagaKas</div>
-        <div class="pwa-install-sub">Akses lebih cepat &amp; nyaman langsung dari layar utama HP</div>
-      </div>
-    </div>
-    <div class="pwa-install-actions">
-      <button type="button" id="btn-pwa-install" class="btn-pwa-install">Instal</button>
-      <button type="button" id="btn-pwa-dismiss" class="btn-pwa-dismiss" aria-label="Tutup banner instalasi">&times;</button>
-    </div>
-  </div>
-
   <!-- APP JAVASCRIPT -->
   <script src="app.js"></script>
 
-  <!-- PENDAFTARAN SERVICE WORKER & HANDLER INSTALASI PWA -->
+  <!-- PENDAFTARAN SERVICE WORKER & HANDLER TOMBOL DOWNLOAD APK DI LANDING PAGE -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
@@ -1479,43 +1464,52 @@
 
     (function () {
       var deferredPrompt = null;
-      var banner = document.getElementById('pwa-install-banner');
-      var btnInstall = document.getElementById('btn-pwa-install');
-      var btnDismiss = document.getElementById('btn-pwa-dismiss');
 
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         deferredPrompt = e;
-        try {
-          if (sessionStorage.getItem('jagakas_pwa_dismissed') === 'true') return;
-        } catch (err) {}
-        if (banner) banner.classList.add('visible');
       });
-
-      if (btnInstall) {
-        btnInstall.addEventListener('click', function () {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then(function () {
-            deferredPrompt = null;
-            if (banner) banner.classList.remove('visible');
-          });
-        });
-      }
-
-      if (btnDismiss) {
-        btnDismiss.addEventListener('click', function () {
-          if (banner) banner.classList.remove('visible');
-          try {
-            sessionStorage.setItem('jagakas_pwa_dismissed', 'true');
-          } catch (err) {}
-        });
-      }
 
       window.addEventListener('appinstalled', function () {
         deferredPrompt = null;
-        if (banner) banner.classList.remove('visible');
       });
+
+      window.handleDownloadApk = function () {
+        // 1. Jika browser mendukung instalasi aplikasi langsung (Chrome Android/Desktop)
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+          });
+          return;
+        }
+
+        // 2. Cek jika file /jagakas.apk tersedia di server, langsung unduh
+        fetch('/jagakas.apk', { method: 'HEAD' })
+          .then(function (res) {
+            if (res.ok) {
+              var a = document.createElement('a');
+              a.href = '/jagakas.apk';
+              a.download = 'JagaKas.apk';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            } else {
+              if (typeof window.showToast === 'function') {
+                window.showToast('Buka menu browser (ikon titik tiga) lalu pilih "Instal Aplikasi" atau "Tambahkan ke Layar Utama" untuk memasang JagaKas di HP.', 'info', 'Pasang Aplikasi');
+              } else {
+                alert('Buka menu browser lalu pilih "Instal Aplikasi" atau "Tambahkan ke Layar Utama" untuk memasang JagaKas di HP.');
+              }
+            }
+          })
+          .catch(function () {
+            if (typeof window.showToast === 'function') {
+              window.showToast('Buka menu browser (ikon titik tiga) lalu pilih "Instal Aplikasi" atau "Tambahkan ke Layar Utama" untuk memasang JagaKas di HP.', 'info', 'Pasang Aplikasi');
+            } else {
+              alert('Buka menu browser lalu pilih "Instal Aplikasi" atau "Tambahkan ke Layar Utama" untuk memasang JagaKas di HP.');
+            }
+          });
+      };
     })();
   </script>
 </body>
