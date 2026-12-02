@@ -85,7 +85,7 @@
   <!-- Feather Icons CDN -->
   <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
@@ -309,9 +309,9 @@
             </div>
           </div>
 
-          <!-- 4 IKON / KARTU ANALISIS KEUANGAN (MENGGANTIKAN 4 IKON AKSI DI FOTO) -->
+          <!-- 4 KARTU RINGKASAN ANALISIS KEUANGAN (STATIS & CLEAN) -->
           <div class="home-analytics-4grid">
-            <div class="home-stat-tile" onclick="switchView('analytics')">
+            <div class="home-stat-tile">
               <div class="tile-icon-circle income">
                 <i data-feather="arrow-down-left"></i>
               </div>
@@ -319,7 +319,7 @@
               <div id="stat-month-income" class="tile-value tabular-nums income">+Rp 0</div>
             </div>
 
-            <div class="home-stat-tile" onclick="switchView('analytics')">
+            <div class="home-stat-tile">
               <div class="tile-icon-circle expense">
                 <i data-feather="arrow-up-right"></i>
               </div>
@@ -327,7 +327,7 @@
               <div id="stat-month-expense" class="tile-value tabular-nums expense">-Rp 0</div>
             </div>
 
-            <div class="home-stat-tile" onclick="switchView('analytics')">
+            <div class="home-stat-tile">
               <div class="tile-icon-circle ratio">
                 <i data-feather="trending-up"></i>
               </div>
@@ -335,7 +335,7 @@
               <div id="home-savings-ratio" class="tile-value tabular-nums">0%</div>
             </div>
 
-            <div class="home-stat-tile" onclick="switchView('settings')">
+            <div class="home-stat-tile">
               <div class="tile-icon-circle health">
                 <i data-feather="activity"></i>
               </div>
@@ -1466,7 +1466,7 @@
   </div>
 
   <!-- APP JAVASCRIPT -->
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 
   <!-- PENDAFTARAN SERVICE WORKER & HANDLER TOMBOL DOWNLOAD APK DI LANDING PAGE -->
   <script>
