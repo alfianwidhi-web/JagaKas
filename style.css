@@ -1966,14 +1966,8 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  cursor: default;
   box-shadow: var(--shadow-subtle);
-}
-
-.home-stat-tile:hover {
-  border-color: var(--accent-sage);
-  transform: translateY(-1px);
 }
 
 .tile-icon-circle {
@@ -2924,5 +2918,80 @@ body {
   40%,
   60% {
     transform: translate3d(3px, 0, 0);
+  }
+}
+
+/* ==============================================================================
+   NOMINAL STREAK BESAR & KONTUR IKON RIWAYAT TRANSAKSI
+   ============================================================================== */
+.streak-badge-count-lg {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+  color: #ffffff;
+  font-family: var(--font-numeric);
+  font-size: 1.5rem;
+  font-weight: 800;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 0.75rem;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.trx-icon-badge svg {
+  stroke: currentColor;
+}
+
+/* ==============================================================================
+   PENYEMPURNAAN CLEAN UI/UX MOBILE: RIWAYAT TANGGAL + NOMINAL SOLID & PROGRES %
+   ============================================================================== */
+.trx-item-date {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.progress-pct-badge {
+  font-weight: 700;
+  color: var(--accent-forest);
+}
+
+@media (max-width: 767px) {
+  .progress-amt-detail {
+    display: none;
+  }
+
+  .progress-pct-badge {
+    background: var(--accent-sage-soft);
+    color: var(--accent-forest);
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    font-size: 0.76rem;
+  }
+
+  .finora-trx-item.clean-card {
+    padding: 0.72rem 0.85rem 0.72rem 1rem;
+    gap: 0.6rem;
+  }
+
+  .finora-trx-item.clean-card .trx-icon-badge {
+    width: 38px;
+    height: 38px;
+  }
+
+  .finora-trx-item.clean-card .trx-item-title {
+    font-size: 0.88rem;
+  }
+
+  .finora-trx-item.clean-card .trx-item-amount {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }
