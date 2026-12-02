@@ -942,7 +942,7 @@
           return `
             <div class="finora-trx-item">
               <div class="trx-item-left">
-                <div class="trx-icon-badge" style="background: ${item.color || '#0e744c'};">
+                <div class="trx-icon-badge" style="background: ${item.color || '#0e744c'}; color: #ffffff;">
                   <i data-feather="${getCategoryIcon(item.name, 'expense')}" style="width: 18px; height: 18px;"></i>
                 </div>
                 <div class="trx-item-info">
@@ -1083,7 +1083,7 @@
       <div class="progress-item">
         <div class="progress-item-info">
           <span class="progress-item-title">${escapeHTML(title)}</span>
-          <span class="progress-item-amt">${formatCurrency(spent)} / ${formatCurrency(limit)} (${pct}%)</span>
+          <span class="progress-item-amt"><span class="progress-amt-detail">${formatCurrency(spent)} / ${formatCurrency(limit)} &bull; </span><span class="progress-pct-badge">${pct}%</span></span>
         </div>
         <div class="progress-track">
           <div class="progress-bar-fill ${statusClass}" style="width: ${pct}%;"></div>
@@ -1114,7 +1114,7 @@
       <div class="progress-item">
         <div class="progress-item-info">
           <span class="progress-item-title">${escapeHTML(s.name)}</span>
-          <span class="progress-item-amt">${formatCurrency(current)} / ${formatCurrency(target)} (${pct}%)</span>
+          <span class="progress-item-amt"><span class="progress-amt-detail">${formatCurrency(current)} / ${formatCurrency(target)} &bull; </span><span class="progress-pct-badge">${pct}%</span></span>
         </div>
         <div class="progress-track">
           <div class="progress-bar-fill" style="width: ${pct}%; background-color: var(--accent-sage);"></div>
@@ -1254,10 +1254,11 @@
           <div class="finora-trx-item clean-card ${t.type}">
             <div class="trx-item-left">
               <div class="trx-icon-badge ${t.type}">
-                <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 18px; height: 18px;"></i>
+                <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 17px; height: 17px;"></i>
               </div>
               <div class="trx-item-info">
                 <div class="trx-item-title">${escapeHTML(title)}</div>
+                <div class="trx-item-date">${formatDateIndo(t.transaction_date)}</div>
               </div>
             </div>
             <div class="trx-item-right">
@@ -1372,17 +1373,18 @@
                 <div class="finora-trx-item clean-card ${t.type}">
                   <div class="trx-item-left">
                     <div class="trx-icon-badge ${t.type}">
-                      <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 18px; height: 18px;"></i>
+                      <i data-feather="${getCategoryIcon(c ? c.name : '', t.type)}" style="width: 17px; height: 17px;"></i>
                     </div>
                     <div class="trx-item-info">
                       <div class="trx-item-title">${escapeHTML(title)}</div>
+                      <div class="trx-item-date">${formatDateIndo(t.transaction_date)}</div>
                     </div>
                   </div>
                   <div class="trx-item-right">
                     <span class="trx-item-amount tabular-nums ${t.type}">
                       ${isInc ? '+' : '-'}${formatCurrency(t.amount)}
                     </span>
-                    <button class="btn-delete-trx icon-btn" style="width: 28px; height: 28px; color: var(--expense-red); flex-shrink: 0;" data-id="${t.id}" title="Hapus">
+                    <button class="btn-delete-trx icon-btn" style="width: 26px; height: 26px; color: var(--expense-red); flex-shrink: 0;" data-id="${t.id}" title="Hapus">
                       <i data-feather="trash-2" style="width: 13px; height: 13px;"></i>
                     </button>
                   </div>
